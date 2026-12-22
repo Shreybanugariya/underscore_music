@@ -33,6 +33,8 @@ The site must be on HTTPS. Browsers only allow the microphone (humming, vocal ta
 | `js/audio.js` | Web Audio sampler, mixer, reverb, transport, MP3 and MIDI export, hum to tune |
 | `js/stage.js` | three.js hall, instruments, audience, camera, name labels |
 | `js/film.js` | The four animated scenes on the screen |
+| `js/lesson.js` | The teacher: one tune in 14 steps, with questions the learner answers by ear |
+| `js/themes.js` | Hall themes: Concert hall, Night orchestra, Christmas, Snowfall |
 | `js/app.js` | State, undo, panels and all interaction |
 | `js/samples.js` | Generated map of pitch, offset and loop points inside each MP3. Do not edit by hand |
 | `snd/` | One MP3 per instrument, holding all of its notes |
@@ -43,6 +45,9 @@ A cue is one plain JSON object, saved in `localStorage` under `underscore.v1`. V
 ## Common changes
 
 - **New lesson or scene**: add an entry to `RECIPES` in `js/theory.js`, and a drawing function of the same `film` name in `js/film.js`.
+- **New theme**: add colours to `THEMES` in `js/themes.js`, a matching `:root[data-look=...]` line in `index.html`, and, if you want props, a function in `DECOR` in `js/stage.js`.
+- **New lesson step**: add to `steps` in `js/lesson.js`. `add` lists the sections, `why` is the explanation, and `ask` is an optional question with two answers to hear.
+- **Jobs per chapter**: a part is `{ role, lv, vol, rl }`. `lv` is the strength in each chapter, and `rl` optionally overrides `role` in single chapters.
 - **New tune**: add a line to `TUNES`. The format is `height:length`, in half beats, over four bars.
 - **How a tune is stored**: `{ c, on }`, one slot per half beat over four bars. `c` is the height (0 is the home note, 7 the next one up, `null` is silence) and `on` is 1 where a note starts. Tunes a visitor keeps are in `localStorage` under `underscore.tunes`.
 - **Moving sections on the stage**: edit `SEATS` (angle, radius) and `RISE` (risers) at the top of `js/stage.js`. Names find their own free space.
@@ -50,6 +55,12 @@ A cue is one plain JSON object, saved in `localStorage` under `underscore.v1`. V
 - **After changing files in `snd/` or `lib/`**: rename them, or lower the cache time in `vercel.json`, because browsers keep them for 30 days.
 
 `window.claude` checks in `app.js` only matter inside claude.ai. Elsewhere, saving falls back to a normal browser download.
+
+## Contributing
+
+Issues and pull requests are welcome: new scenes, lessons, themes, instruments, or fixes. There is nothing to install. Fork the repo, change a file, reload the page. For a new instrument, please include the source and licence of the recording.
+
+Created by Shrey Banugaria: [LinkedIn](https://in.linkedin.com/in/shrey-banugaria), [GitHub](https://github.com/Shreybanugariya/Underscore)
 
 ## Credits and licences
 

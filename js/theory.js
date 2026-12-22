@@ -138,6 +138,8 @@ function voicing(ch, inst, n, center) {
 const degPitch = (ch, d) => 60 + ch.ton + ch.scale[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
 function snap(ch, p) { for (const k of [0, -1, 1, -2, 2]) if (ch.pcs.includes(((p + k) % 12 + 12) % 12)) return p + k; return p; }
 
+const roleAt = (P, ci) => (P.rl && P.rl[ci]) || P.role; // a section may change jobs in some chapters
+const rolesUsed = P => [...new Set(P.lv.map((l, i) => l ? roleAt(P, i) : null).filter(Boolean))];
 const LV = [0, .5, .76, 1];
 function compose(cue) {
   const B = spb(cue), six = cue.meter === 6, chLen = B * 4, half = B / 2, ev = [], N = cue.chapters.length;
@@ -147,7 +149,7 @@ function compose(cue) {
     for (let ci = 0; ci < N; ci++) {
       const L = P.lv[ci] || 0; if (!L) continue; const next = ci + 1 < N ? P.lv[ci + 1] || 0 : L, base = ci * chLen, v = LV[L];
       const dyn = s => next > L && s >= chLen - B ? v + (LV[next] - v) * (s - chLen + B) / B : v; // grow into a louder chapter
-      const role = P.role;
+      const role = roleAt(P, ci);
       if (I.drum) { drumPart(id, role, L, ci, base, dyn, next); continue; }
       const last = ci === N - 1;
       if (role === "sing") {
@@ -305,9 +307,9 @@ function coach(cue) {
   const P = cue.parts, on = Object.keys(P).filter(k => P[k].lv.some(Boolean)), has = f => on.some(f), out = [];
   if (!on.length) return [{ say: "The stage is empty. Tap any instrument to bring it in, or start with one lonely voice.", add: "solocello" }];
   if (cue.tunes.every(t => !tuneNotes(t).length)) out.push({ say: "Your tune is still empty. Open the Tune tab and draw, play or hum one." });
-  if (!has(k => P[k].role === "sing")) out.push({ say: "Nobody is carrying the tune yet.", add: P.violins ? "horns" : "violins", role: "sing" });
+  if (!has(k => rolesUsed(P[k]).includes("sing"))) out.push({ say: "Nobody is carrying the tune yet.", add: P.violins ? "horns" : "violins", role: "sing" });
   if (on.length > 1 && !has(k => IB[k].bass || k === "cellos")) out.push({ say: "Nothing is holding the floor, so it may sound thin.", add: "basses" });
-  if (on.length > 2 && !has(k => ["hold","hit"].includes(P[k].role) && !IB[k].drum && !IB[k].bass)) out.push({ say: "There is no harmony underneath. A carpet would warm it up.", add: P.violas ? "cellos" : "violas", role: "hold" });
+  if (on.length > 2 && !has(k => rolesUsed(P[k]).some(r => r === "hold" || r === "hit") && !IB[k].drum && !IB[k].bass)) out.push({ say: "There is no harmony underneath. A carpet would warm it up.", add: P.violas ? "cellos" : "violas", role: "hold" });
   const load = cue.chapters.map((_, i) => on.reduce((a, k) => a + (P[k].lv[i] || 0), 0)), mx = Math.max(...load);
   if (on.length > 5 && load[0] > mx * .7) out.push({ say: "You open close to full power, so the climax has nowhere to go. Try muting some sections in the first chapter." });
   if (on.length > 4 && !has(k => IB[k].drum)) out.push({ say: "Want more impact at the peak? Timpani can roll into it.", add: "timpani", role: "hold" });
