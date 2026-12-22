@@ -60,7 +60,7 @@ A cue is one plain JSON object, saved in `localStorage` under `underscore.v1`. V
 
 Issues and pull requests are welcome: new scenes, lessons, themes, instruments, or fixes. There is nothing to install. Fork the repo, change a file, reload the page. For a new instrument, please include the source and licence of the recording.
 
-Created by Shrey Banugaria: [LinkedIn](https://in.linkedin.com/in/shrey-banugaria), [GitHub](https://github.com/Shreybanugariya/Underscore)
+Created by Shrey Banugaria: [LinkedIn](https://in.linkedin.com/in/shrey-banugaria), [GitHub](https://github.com/Shreybanugariya/underscore_music)
 
 ## Credits and licences
 
